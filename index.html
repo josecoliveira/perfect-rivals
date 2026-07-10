@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfect Rivals - Team Finder</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+    background: #0f1923; color: #e0e0e0; min-height: 100vh;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+  header {
+    text-align: center; padding: 20px 0 10px;
+    border-bottom: 2px solid #ff4655;
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 1.8rem; color: #ff4655; }
+  header p { color: #8899aa; font-size: 0.9rem; margin-top: 4px; }
+
+  /* Filters */
+  .filters {
+    background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 8px;
+    padding: 16px; margin-bottom: 16px;
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start;
+  }
+  .filter-group { flex: 1; min-width: 200px; }
+  .filter-group label {
+    display: block; font-size: 0.85rem; font-weight: 600;
+    color: #aabbcc; margin-bottom: 4px;
+  }
+  .filter-group select {
+    width: 100%; height: 140px; background: #0f1923; color: #e0e0e0;
+    border: 1px solid #2a3a4a; border-radius: 4px; padding: 4px;
+    font-size: 0.85rem;
+  }
+  .filter-group select option { padding: 2px 4px; }
+  .filter-group select option:checked { background: #ff4655; color: #fff; }
+
+  .filter-actions {
+    display: flex; flex-direction: column; gap: 8px;
+    justify-content: center; min-width: 120px;
+  }
+  .filter-actions button {
+    padding: 8px 16px; border: none; border-radius: 4px;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: .2s;
+  }
+  .btn-apply { background: #ff4655; color: #fff; }
+  .btn-apply:hover { background: #e03e4c; }
+  .btn-clear { background: #2a3a4a; color: #aabbcc; }
+  .btn-clear:hover { background: #3a4a5a; color: #fff; }
+
+  .team-count {
+    font-size: 1.1rem; font-weight: 700; color: #ff4655;
+    display: flex; align-items: center; justify-content: center;
+    min-width: 100px;
+  }
+
+  /* Loading */
+  #loading {
+    text-align: center; padding: 40px; color: #8899aa; font-size: 1.1rem;
+  }
+  .spinner {
+    display: inline-block; width: 32px; height: 32px;
+    border: 3px solid #2a3a4a; border-top-color: #ff4655;
+    border-radius: 50%; animation: spin .8s linear infinite;
+    margin-bottom: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Table */
+  .table-wrap {
+    overflow: auto; border: 1px solid #2a3a4a; border-radius: 8px;
+    background: #1a2a3a;
+  }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  thead { position: sticky; top: 0; z-index: 1; }
+  th {
+    background: #1a2a3a; color: #aabbcc; font-weight: 600;
+    padding: 10px 12px; text-align: center; cursor: pointer;
+    border-bottom: 2px solid #2a3a4a; user-select: none;
+  }
+  th:hover { color: #ff4655; }
+  th .sort-arrow { margin-left: 4px; font-size: 0.7rem; }
+  td {
+    padding: 6px 12px; text-align: center; border-bottom: 1px solid #2a3a4a;
+  }
+  tbody tr:hover { background: #243545; }
+  tbody tr:nth-child(even) { background: #152535; }
+  tbody tr:nth-child(even):hover { background: #243545; }
+
+  .role-vg  { color: #ff8c42; font-weight: 500; }
+  .role-dl  { color: #42a5f5; font-weight: 500; }
+  .role-st  { color: #66bb6a; font-weight: 500; }
+
+  #no-results {
+    text-align: center; padding: 40px; color: #8899aa; font-size: 1.1rem;
+  }
+
+  @media (max-width: 768px) {
+    .filters { flex-direction: column; }
+    .filter-actions { flex-direction: row; }
+    th, td { padding: 6px 8px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🦸 Perfect Rivals — Team Finder</h1>
+    <p>Browse valid 2-2-2 team compositions from Marvel Rivals</p>
+  </header>
+
+  <section class="filters" id="filters">
+    <div class="filter-group">
+      <label for="required">Required Heroes (must be in team)</label>
+      <select id="required" multiple></select>
+    </div>
+    <div class="filter-group">
+      <label for="excluded">Excluded Heroes (must NOT be in team)</label>
+      <select id="excluded" multiple></select>
+    </div>
+    <div class="filter-actions">
+      <button class="btn-apply" id="btnApply">Apply Filters</button>
+      <button class="btn-clear" id="btnClear">Clear</button>
+    </div>
+    <div class="team-count" id="teamCount">Teams: —</div>
+  </section>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <div>Loading team data…</div>
+  </div>
+
+  <div class="table-wrap" id="tableWrap" style="display:none">
+    <table>
+      <thead>
+        <tr>
+          <th data-col="num"># <span class="sort-arrow"></span></th>
+          <th data-col="vg1">Vanguard 1 <span class="sort-arrow"></span></th>
+          <th data-col="vg2">Vanguard 2 <span class="sort-arrow"></span></th>
+          <th data-col="dl1">Duelist 1 <span class="sort-arrow"></span></th>
+          <th data-col="dl2">Duelist 2 <span class="sort-arrow"></span></th>
+          <th data-col="st1">Strategist 1 <span class="sort-arrow"></span></th>
+          <th data-col="st2">Strategist 2 <span class="sort-arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div id="no-results" style="display:none">No teams match the current filters.</div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  let allTeams = [];
+  let filteredTeams = [];
+  let sortCol = null;
+  let sortAsc = true;
+
+  const tbody = document.getElementById('tbody');
+  const loading = document.getElementById('loading');
+  const tableWrap = document.getElementById('tableWrap');
+  const noResults = document.getElementById('no-results');
+  const teamCount = document.getElementById('teamCount');
+  const requiredSel = document.getElementById('required');
+  const excludedSel = document.getElementById('excluded');
+
+  // ── Helpers ──
+  function getSelected(el) {
+    return Array.from(el.selectedOptions).map(o => o.value);
+  }
+
+  function roleClass(name) {
+    // We don't have role info per hero in the precomputed teams,
+    // but we know column positions: 1,2=Vanguard, 3,4=Duelist, 5,6=Strategist
+    return '';
+  }
+
+  // ── Combinations (for required filter, we use simple includes) ──
+
+  // ── Filter logic ──
+  function applyFilters() {
+    const required = getSelected(requiredSel);
+    const excluded = getSelected(excludedSel);
+
+    // Check for overlap
+    const overlap = required.filter(h => excluded.includes(h));
+    if (overlap.length) {
+      alert(`Contradictory filters: "${overlap.join(', ')}" is in both Required and Excluded.`);
+      return;
+    }
+
+    let teams = allTeams;
+
+    // Required filter
+    if (required.length) {
+      teams = teams.filter(t => required.every(h => t.includes(h)));
+    }
+
+    // Excluded filter
+    if (excluded.length) {
+      teams = teams.filter(t => !excluded.some(h => t.includes(h)));
+    }
+
+    filteredTeams = teams;
+    sortCol = null;
+    sortAsc = true;
+    renderTable();
+  }
+
+  function clearFilters() {
+    requiredSel.selectedIndex = -1;
+    excludedSel.selectedIndex = -1;
+    filteredTeams = [...allTeams];
+    sortCol = null;
+    sortAsc = true;
+    renderTable();
+  }
+
+  // ── Sorting ──
+  function sortTeams(col, asc) {
+    sortCol = col;
+    sortAsc = asc;
+
+    const colMap = { num: -1, vg1: 0, vg2: 1, dl1: 2, dl2: 3, st1: 4, st2: 5 };
+    const idx = colMap[col];
+    if (idx === undefined) return;
+
+    if (col === 'num') {
+      filteredTeams.sort((a, b) => asc ? 0 : 0); // keep original order reversed
+      if (!asc) filteredTeams.reverse();
+    } else {
+      filteredTeams.sort((a, b) => {
+        const cmp = a[idx].localeCompare(b[idx]);
+        return asc ? cmp : -cmp;
+      });
+    }
+    renderTable();
+  }
+
+  // ── Render ──
+  function renderTable() {
+    teamCount.textContent = `Teams: ${filteredTeams.length.toLocaleString()}`;
+
+    if (!filteredTeams.length) {
+      tableWrap.style.display = 'none';
+      noResults.style.display = 'block';
+      return;
+    }
+    tableWrap.style.display = 'block';
+    noResults.style.display = 'none';
+
+    // Update sort arrows
+    document.querySelectorAll('th .sort-arrow').forEach(el => el.textContent = '');
+    if (sortCol) {
+      const arrow = document.querySelector(`th[data-col="${sortCol}"] .sort-arrow`);
+      if (arrow) arrow.textContent = sortAsc ? '\u25B2' : '\u25BC';
+    }
+
+    const frag = document.createDocumentFragment();
+    filteredTeams.forEach((team, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td class="role-vg">${escHtml(team[0])}</td>
+        <td class="role-vg">${escHtml(team[1])}</td>
+        <td class="role-dl">${escHtml(team[2])}</td>
+        <td class="role-dl">${escHtml(team[3])}</td>
+        <td class="role-st">${escHtml(team[4])}</td>
+        <td class="role-st">${escHtml(team[5])}</td>
+      `;
+      frag.appendChild(tr);
+    });
+
+    tbody.innerHTML = '';
+    tbody.appendChild(frag);
+  }
+
+  function escHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // ── Column header clicks ──
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      const asc = (sortCol === col) ? !sortAsc : true;
+      sortTeams(col, asc);
+    });
+  });
+
+  // ── Button handlers ──
+  document.getElementById('btnApply').addEventListener('click', applyFilters);
+  document.getElementById('btnClear').addEventListener('click', clearFilters);
+
+  // ── Load data ──
+  async function loadData() {
+    try {
+      const res = await fetch('teams.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      allTeams = data.teams;
+      filteredTeams = [...allTeams];
+      renderTable();
+
+      // Build hero name list from the teams
+      const heroSet = new Set();
+      allTeams.forEach(t => t.forEach(h => heroSet.add(h)));
+      const heroes = Array.from(heroSet).sort();
+
+      // Populate select elements
+      [requiredSel, excludedSel].forEach(sel => {
+        heroes.forEach(h => {
+          const opt = document.createElement('option');
+          opt.value = h;
+          opt.textContent = h;
+          sel.appendChild(opt);
+        });
+      });
+
+      loading.style.display = 'none';
+      tableWrap.style.display = 'block';
+    } catch (err) {
+      loading.innerHTML = `<p style="color:#ff4655">Failed to load team data: ${err.message}</p>`;
+    }
+  }
+
+  loadData();
+})();
+</script>
+</body>
+</html>
