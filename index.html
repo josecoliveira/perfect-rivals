@@ -20,6 +20,28 @@
   header h1 { font-size: 1.8rem; color: #ff4655; }
   header p { color: #8899aa; font-size: 0.9rem; margin-top: 4px; }
 
+  .tab-bar {
+    display: flex; gap: 8px; border-bottom: 1px solid #2a3a4a;
+    margin-bottom: 16px;
+  }
+  .tab-button {
+    padding: 10px 16px; border: 0; border-bottom: 2px solid transparent;
+    background: transparent; color: #aabbcc; font-weight: 600; cursor: pointer;
+  }
+  .tab-button:hover { color: #fff; }
+  .tab-button.active { color: #ff4655; border-bottom-color: #ff4655; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .random-assignment {
+    background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 8px;
+    padding: 16px;
+  }
+  .random-assignment p { margin-bottom: 12px; color: #aabbcc; }
+  .random-assignment .btn-apply:disabled { opacity: .55; cursor: not-allowed; }
+  #randomTeamSummary { margin-top: 16px; color: #e0e0e0; font-weight: 600; }
+  .assignment-table th { cursor: default; }
+  .assignment-table th:hover { color: #aabbcc; }
+
   /* Filters */
   .filters {
     background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 8px;
@@ -43,7 +65,7 @@
     display: flex; flex-direction: column; gap: 8px;
     justify-content: center; min-width: 120px;
   }
-  .filter-actions button {
+  .filter-actions button, .random-assignment button {
     padding: 8px 16px; border: none; border-radius: 4px;
     font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: .2s;
   }
@@ -90,6 +112,11 @@
   td {
     padding: 6px 12px; text-align: center; border-bottom: 1px solid #2a3a4a;
   }
+  td.hero-cell { min-width: 150px; white-space: normal; }
+  .active-team-ups {
+    display: block; margin-top: 3px; color: #aabbcc;
+    font-size: 0.75rem; font-weight: 400; line-height: 1.25;
+  }
   tbody tr:hover { background: #243545; }
   tbody tr:nth-child(even) { background: #152535; }
   tbody tr:nth-child(even):hover { background: #243545; }
@@ -116,6 +143,17 @@
     <p>Browse valid 2-2-2 team compositions from Marvel Rivals</p>
   </header>
 
+  <nav class="tab-bar" role="tablist" aria-label="Team finder views">
+    <button class="tab-button active" id="teamFinderTabButton" type="button"
+            role="tab" aria-selected="true" aria-controls="teamFinderPanel"
+            data-tab="teamFinderPanel">Team Finder</button>
+    <button class="tab-button" id="randomAssignmentTabButton" type="button"
+            role="tab" aria-selected="false" aria-controls="randomAssignmentPanel"
+            data-tab="randomAssignmentPanel">Random Assignment</button>
+  </nav>
+
+  <section class="tab-panel active" id="teamFinderPanel" role="tabpanel"
+           aria-labelledby="teamFinderTabButton">
   <section class="filters" id="filters">
     <div class="filter-group">
       <label for="required">Required Heroes (must be in team)</label>
@@ -155,6 +193,26 @@
   </div>
 
   <div id="no-results" style="display:none">No teams match the current filters.</div>
+  </section>
+
+  <section class="tab-panel" id="randomAssignmentPanel" role="tabpanel"
+           aria-labelledby="randomAssignmentTabButton">
+    <div class="random-assignment">
+      <p>Pick a random valid team and randomly assign one hero to each of six players.</p>
+      <button class="btn-apply" id="btnRandom" type="button" disabled>
+        Pick Random Team and Assign Players
+      </button>
+      <p id="randomTeamSummary" aria-live="polite">No team selected.</p>
+      <div class="table-wrap" id="randomResults" style="display:none">
+        <table class="assignment-table">
+          <thead>
+            <tr><th>Player</th><th>Assigned Hero</th><th>Active Team-ups</th></tr>
+          </thead>
+          <tbody id="assignmentBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -163,6 +221,7 @@
 
   let allTeams = [];
   let filteredTeams = [];
+  const activeTeamUpsByTeam = new Map();
   let sortCol = null;
   let sortAsc = true;
 
@@ -173,6 +232,10 @@
   const teamCount = document.getElementById('teamCount');
   const requiredSel = document.getElementById('required');
   const excludedSel = document.getElementById('excluded');
+  const randomButton = document.getElementById('btnRandom');
+  const randomTeamSummary = document.getElementById('randomTeamSummary');
+  const randomResults = document.getElementById('randomResults');
+  const assignmentBody = document.getElementById('assignmentBody');
 
   // ── Helpers ──
   function getSelected(el) {
@@ -183,6 +246,76 @@
     // We don't have role info per hero in the precomputed teams,
     // but we know column positions: 1,2=Vanguard, 3,4=Duelist, 5,6=Strategist
     return '';
+  }
+
+  function teamKey(team) {
+    return JSON.stringify(team);
+  }
+
+  function hasValidActiveTeamUps(activeTeamUps) {
+    return Array.isArray(activeTeamUps)
+      && activeTeamUps.length === allTeams.length
+      && activeTeamUps.every((teamUps, i) =>
+        Array.isArray(teamUps)
+        && teamUps.length === allTeams[i].length
+        && teamUps.every(partners =>
+          Array.isArray(partners) && partners.every(partner => typeof partner === 'string')
+        )
+      );
+  }
+
+  function getActiveTeamUps(team, relationships) {
+    return team.map(hero => team.filter(partner =>
+      partner !== hero
+      && (
+        (relationships.get(hero) || new Set()).has(partner)
+        || (relationships.get(partner) || new Set()).has(hero)
+      )
+    ));
+  }
+
+  function showTab(button) {
+    document.querySelectorAll('.tab-button').forEach(tabButton => {
+      const selected = tabButton === button;
+      tabButton.classList.toggle('active', selected);
+      tabButton.setAttribute('aria-selected', String(selected));
+    });
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.id === button.dataset.tab);
+    });
+  }
+
+  function generateRandomAssignment() {
+    if (!allTeams.length) {
+      randomTeamSummary.textContent = 'No valid teams are available to assign.';
+      return;
+    }
+
+    const team = allTeams[Math.floor(Math.random() * allTeams.length)];
+    const assignedHeroes = [...team];
+    const activeTeamUps = activeTeamUpsByTeam.get(teamKey(team)) || [];
+    const activeTeamUpsByHero = new Map(
+      team.map((hero, index) => [hero, activeTeamUps[index] || []])
+    );
+    for (let i = assignedHeroes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [assignedHeroes[i], assignedHeroes[j]] = [assignedHeroes[j], assignedHeroes[i]];
+    }
+
+    randomTeamSummary.textContent = `Selected team: ${team.join(', ')}`;
+    assignmentBody.replaceChildren();
+    assignedHeroes.forEach((hero, index) => {
+      const row = document.createElement('tr');
+      const playerCell = document.createElement('td');
+      playerCell.textContent = `Player ${index + 1}`;
+      const heroCell = document.createElement('td');
+      heroCell.textContent = hero;
+      const teamUpsCell = document.createElement('td');
+      teamUpsCell.textContent = activeTeamUpsByHero.get(hero).join(', ') || 'None';
+      row.append(playerCell, heroCell, teamUpsCell);
+      assignmentBody.appendChild(row);
+    });
+    randomResults.style.display = 'block';
   }
 
   // ── Combinations (for required filter, we use simple includes) ──
@@ -269,26 +402,31 @@
     const frag = document.createDocumentFragment();
     filteredTeams.forEach((team, i) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${i + 1}</td>
-        <td class="role-vg">${escHtml(team[0])}</td>
-        <td class="role-vg">${escHtml(team[1])}</td>
-        <td class="role-dl">${escHtml(team[2])}</td>
-        <td class="role-dl">${escHtml(team[3])}</td>
-        <td class="role-st">${escHtml(team[4])}</td>
-        <td class="role-st">${escHtml(team[5])}</td>
-      `;
+      const activeTeamUps = activeTeamUpsByTeam.get(teamKey(team)) || [];
+      const cells = [document.createElement('td')];
+      cells[0].textContent = i + 1;
+      const roleClasses = ['role-vg', 'role-vg', 'role-dl', 'role-dl', 'role-st', 'role-st'];
+      team.forEach((hero, heroIndex) => {
+        const heroCell = document.createElement('td');
+        heroCell.className = `${roleClasses[heroIndex] || ''} hero-cell`;
+
+        const heroName = document.createElement('span');
+        heroName.textContent = hero;
+        heroCell.appendChild(heroName);
+
+        const teamUps = document.createElement('span');
+        teamUps.className = 'active-team-ups';
+        teamUps.textContent = `Team-up: ${(activeTeamUps[heroIndex] || []).join(', ') || 'None'}`;
+        teamUps.title = `Active team-ups for ${hero}`;
+        heroCell.appendChild(teamUps);
+        cells.push(heroCell);
+      });
+      cells.forEach(cell => tr.appendChild(cell));
       frag.appendChild(tr);
     });
 
     tbody.innerHTML = '';
     tbody.appendChild(frag);
-  }
-
-  function escHtml(s) {
-    const d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
   }
 
   // ── Column header clicks ──
@@ -303,6 +441,10 @@
   // ── Button handlers ──
   document.getElementById('btnApply').addEventListener('click', applyFilters);
   document.getElementById('btnClear').addEventListener('click', clearFilters);
+  randomButton.addEventListener('click', generateRandomAssignment);
+  document.querySelectorAll('.tab-button').forEach(button => {
+    button.addEventListener('click', () => showTab(button));
+  });
 
   // ── Load data ──
   async function loadData() {
@@ -311,6 +453,20 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       allTeams = data.teams;
+      let activeTeamUps = data.active_team_ups;
+      if (!hasValidActiveTeamUps(activeTeamUps)) {
+        const heroesRes = await fetch('heroes.json');
+        if (!heroesRes.ok) throw new Error(`HTTP ${heroesRes.status} loading heroes.json`);
+        const heroes = await heroesRes.json();
+        const relationships = new Map(
+          heroes.map(hero => [hero.name, new Set(hero.team_ups)])
+        );
+        activeTeamUps = allTeams.map(team => getActiveTeamUps(team, relationships));
+      }
+      allTeams.forEach((team, i) => {
+        activeTeamUpsByTeam.set(teamKey(team), activeTeamUps[i]);
+      });
+      randomButton.disabled = allTeams.length === 0;
       filteredTeams = [...allTeams];
       renderTable();
 

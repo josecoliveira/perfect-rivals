@@ -6,14 +6,15 @@ Usage:
     python preprocess.py          # Only recompute if cache is stale
     python preprocess.py --force  # Force recompute even if cache is fresh
 
-Caches to teams.json with an MD5 hash of heroes.json for change detection.
-The same file is consumed by both the Tkinter GUI and the static web page.
+Caches teams and each hero's active team-up partners to teams.json, with an MD5
+hash of heroes.json for change detection. The same file is consumed by both
+the Tkinter GUI and the static web page.
 """
 import json
 import hashlib
 import sys
 from pathlib import Path
-from main import find_valid_teams
+from main import find_valid_teams, get_active_team_ups
 
 HEROES_JSON = "heroes.json"
 CACHE_FILE = "teams.json"
@@ -38,6 +39,22 @@ def is_cache_valid():
     except (json.JSONDecodeError, OSError):
         return False
 
+    teams = cache.get("teams")
+    active_team_ups = cache.get("active_team_ups")
+    if (
+        not isinstance(teams, list)
+        or not isinstance(active_team_ups, list)
+        or len(active_team_ups) != len(teams)
+        or any(
+            not isinstance(team, list)
+            or not isinstance(team_ups, list)
+            or len(team_ups) != len(team)
+            or any(not isinstance(partners, list) for partners in team_ups)
+            for team, team_ups in zip(teams, active_team_ups)
+        )
+    ):
+        return False
+
     current_hash = _hash_file(HEROES_JSON)
     return cache.get("heroes_hash") == current_hash
 
@@ -47,6 +64,13 @@ def get_cached_teams():
     with open(CACHE_FILE, "r") as f:
         cache = json.load(f)
     return cache["teams"]
+
+
+def get_cached_active_team_ups():
+    """Load per-hero active team-up partners aligned with the cached teams."""
+    with open(CACHE_FILE, "r") as f:
+        cache = json.load(f)
+    return cache["active_team_ups"]
 
 
 def preprocess(force=False):
@@ -66,11 +90,15 @@ def preprocess(force=False):
 
     print(f"Computing valid teams for {len(heroes_data):d} heroes ...")
     teams = find_valid_teams(heroes_data)
+    active_team_ups = [
+        get_active_team_ups(team, heroes_data) for team in teams
+    ]
 
     current_hash = _hash_file(HEROES_JSON)
     cache = {
         "heroes_hash": current_hash,
         "teams": teams,
+        "active_team_ups": active_team_ups,
     }
 
     with open(CACHE_FILE, "w") as f:

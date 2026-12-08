@@ -60,6 +60,23 @@ def find_valid_teams(heroes, required_heroes=None):
     return valid_teams
 
 
+def get_active_team_ups(team, heroes):
+    """Return each hero's active team-up partners, in team order."""
+    relationships = {h["name"]: set(h["team_ups"]) for h in heroes}
+    return [
+        [
+            partner
+            for partner in team
+            if partner != hero
+            and (
+                partner in relationships[hero]
+                or hero in relationships[partner]
+            )
+        ]
+        for hero in team
+    ]
+
+
 if __name__ == "__main__":
     # Load heroes data from external JSON file
     with open("heroes.json", "r") as f:

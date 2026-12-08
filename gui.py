@@ -1,8 +1,14 @@
 import json
+import random
 import tkinter as tk
 from tkinter import ttk, messagebox
 from main import find_valid_teams
-from preprocess import is_cache_valid, preprocess, get_cached_teams
+from preprocess import (
+    get_cached_active_team_ups,
+    get_cached_teams,
+    is_cache_valid,
+    preprocess,
+)
 
 
 class TeamFinderGUI:
@@ -26,19 +32,32 @@ class TeamFinderGUI:
         if not is_cache_valid():
             preprocess()
         self.all_teams = get_cached_teams()
+        active_team_ups = get_cached_active_team_ups()
+        self.active_team_ups_by_team = {
+            tuple(team): team_ups
+            for team, team_ups in zip(self.all_teams, active_team_ups)
+        }
         self.filtered_teams = self.all_teams
         self.root.config(cursor="")
 
         # Build UI
-        self._build_filter_frame()
-        self._build_table()
+        self.notebook = ttk.Notebook(self.root)
+        self.notebook.pack(fill="both", expand=True)
+        self.team_finder_tab = ttk.Frame(self.notebook)
+        self.random_assignment_tab = ttk.Frame(self.notebook)
+        self.notebook.add(self.team_finder_tab, text="Team Finder")
+        self.notebook.add(self.random_assignment_tab, text="Random Assignment")
+
+        self._build_filter_frame(self.team_finder_tab)
+        self._build_table(self.team_finder_tab)
+        self._build_random_assignment_tab()
 
         # Populate table with all teams
         self._populate_table(self.filtered_teams)
 
-    def _build_filter_frame(self):
+    def _build_filter_frame(self, parent):
         """Build the top filter panel with Required/Excluded listboxes and Apply button."""
-        filter_frame = ttk.LabelFrame(self.root, text="Filters", padding=10)
+        filter_frame = ttk.LabelFrame(parent, text="Filters", padding=10)
         filter_frame.pack(fill="x", padx=10, pady=(10, 5))
 
         # --- Required Heroes ---
@@ -91,9 +110,9 @@ class TeamFinderGUI:
         filter_frame.columnconfigure(0, weight=1)
         filter_frame.columnconfigure(1, weight=1)
 
-    def _build_table(self):
+    def _build_table(self, parent):
         """Build the scrollable results table using ttk.Treeview."""
-        table_frame = ttk.Frame(self.root)
+        table_frame = ttk.Frame(parent)
         table_frame.pack(fill="both", expand=True, padx=10, pady=(5, 10))
 
         # Scrollbars
@@ -101,18 +120,31 @@ class TeamFinderGUI:
         h_scroll = ttk.Scrollbar(table_frame, orient="horizontal")
 
         # Treeview
-        columns = ("#", "Vanguard 1", "Vanguard 2", "Duelist 1", "Duelist 2", "Strategist 1", "Strategist 2")
+        hero_columns = (
+            "Vanguard 1", "Vanguard 2", "Duelist 1",
+            "Duelist 2", "Strategist 1", "Strategist 2",
+        )
+        columns = ("#",) + tuple(
+            column
+            for hero_column in hero_columns
+            for column in (hero_column, f"{hero_column} Team-ups")
+        )
         self.tree = ttk.Treeview(
             table_frame, columns=columns, show="headings",
             yscrollcommand=v_scroll.set, xscrollcommand=h_scroll.set
         )
 
         for col in columns:
-            self.tree.heading(col, text=col, command=lambda c=col: self._sort_by_column(c))
+            if col in hero_columns or col == "#":
+                self.tree.heading(col, text=col, command=lambda c=col: self._sort_by_column(c))
+            else:
+                self.tree.heading(col, text=col)
             if col == "#":
                 self.tree.column(col, width=55, anchor="center", stretch=False)
+            elif col.endswith("Team-ups"):
+                self.tree.column(col, width=170, anchor="center")
             else:
-                self.tree.column(col, width=140, anchor="center")
+                self.tree.column(col, width=125, anchor="center")
 
         v_scroll.config(command=self.tree.yview)
         h_scroll.config(command=self.tree.xview)
@@ -123,6 +155,62 @@ class TeamFinderGUI:
 
         table_frame.grid_rowconfigure(0, weight=1)
         table_frame.grid_columnconfigure(0, weight=1)
+
+    def _build_random_assignment_tab(self):
+        frame = ttk.Frame(self.random_assignment_tab, padding=10)
+        frame.pack(fill="both", expand=True)
+
+        ttk.Label(
+            frame,
+            text="Choose a random valid team and assign one hero to each player.",
+        ).pack(anchor="w", pady=(0, 10))
+        ttk.Button(
+            frame,
+            text="Pick Random Team and Assign Players",
+            command=self._pick_random_team,
+        ).pack(anchor="w", pady=(0, 10))
+
+        self.random_team_label = ttk.Label(frame, text="No team selected.")
+        self.random_team_label.pack(anchor="w", pady=(0, 10))
+
+        self.assignment_tree = ttk.Treeview(
+            frame,
+            columns=("Player", "Hero", "Active Team-ups"),
+            show="headings",
+            height=6,
+        )
+        self.assignment_tree.heading("Player", text="Player")
+        self.assignment_tree.heading("Hero", text="Assigned Hero")
+        self.assignment_tree.heading("Active Team-ups", text="Active Team-ups")
+        self.assignment_tree.column("Player", width=140, anchor="center")
+        self.assignment_tree.column("Hero", width=220, anchor="center")
+        self.assignment_tree.column("Active Team-ups", width=260, anchor="center")
+        self.assignment_tree.pack(anchor="w", fill="x")
+
+    def _pick_random_team(self):
+        if not self.all_teams:
+            messagebox.showwarning("No Teams", "There are no valid teams to assign.")
+            return
+
+        team = random.choice(self.all_teams)
+        assigned_heroes = random.sample(team, len(team))
+        active_team_ups = dict(
+            zip(team, self.active_team_ups_by_team[tuple(team)])
+        )
+        self.random_team_label.config(text=f"Selected team: {', '.join(team)}")
+
+        for item in self.assignment_tree.get_children():
+            self.assignment_tree.delete(item)
+        for player_number, hero in enumerate(assigned_heroes, 1):
+            self.assignment_tree.insert(
+                "",
+                "end",
+                values=(
+                    f"Player {player_number}",
+                    hero,
+                    ", ".join(active_team_ups[hero]) or "None",
+                ),
+            )
 
     def _apply_filters(self):
         """Read selections from both listboxes and filter the teams table."""
@@ -179,7 +267,10 @@ class TeamFinderGUI:
             self._sort_state = {}
         current_order = self._sort_state.get(col, None)
 
-        col_index = ("#", "Vanguard 1", "Vanguard 2", "Duelist 1", "Duelist 2", "Strategist 1", "Strategist 2").index(col)
+        hero_columns = (
+            "Vanguard 1", "Vanguard 2", "Duelist 1",
+            "Duelist 2", "Strategist 1", "Strategist 2",
+        )
 
         # Sort filtered_teams by the hero name at col_index (0 is team #)
         if col == "#":
@@ -190,9 +281,10 @@ class TeamFinderGUI:
                 sorted_teams.reverse()
         else:
             reverse = current_order == "asc"
+            col_index = hero_columns.index(col)
             sorted_teams = sorted(
                 self.filtered_teams,
-                key=lambda t: t[col_index - 1],  # col_index 1 → t[0] (Vanguard 1)
+                key=lambda t: t[col_index],
                 reverse=reverse
             )
 
@@ -212,7 +304,11 @@ class TeamFinderGUI:
 
         batch = []
         for idx, team in enumerate(teams, 1):
-            batch.append((idx, team[0], team[1], team[2], team[3], team[4], team[5]))
+            active_team_ups = self.active_team_ups_by_team[tuple(team)]
+            row = [idx]
+            for hero, partners in zip(team, active_team_ups):
+                row.extend((hero, ", ".join(partners) or "None"))
+            batch.append(tuple(row))
 
         for row in batch:
             self.tree.insert("", "end", values=row)
