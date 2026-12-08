@@ -1,300 +1,10 @@
 [
     {
-        "name": "Bruce Banner",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Captain America",
-            "Wolverine"
-        ]
-    },
-    {
-        "name": "The Punisher",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Rocket Raccoon",
-            "Daredevil"
-        ]
-    },
-    {
-        "name": "Storm",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Thor",
-            "Jeff the Land Shark"
-        ]
-    },
-    {
-        "name": "Loki",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Mantis",
-            "Hela"
-        ]
-    },
-    {
-        "name": "Doctor Strange",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Bruce Banner",
-            "Invisible Woman"
-        ]
-    },
-    {
-        "name": "Mantis",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Star-Lord",
-            "Adam Warlock"
-        ]
-    },
-    {
         "name": "Adam Warlock",
         "roles": ["Strategist"],
         "team_ups": [
-            "Mantis",
-            "Star-Lord",
             "Storm",
             "Ultron"
-        ]
-    },
-    {
-        "name": "Hawkeye",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Cloak & Dagger",
-            "Psylocke"
-        ]
-    },
-    {
-        "name": "Captain America",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Thor",
-            "Winter Soldier"
-        ]
-    },
-    {
-        "name": "Rocket Raccoon",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Groot",
-            "Squirrel Girl"
-        ]
-    },
-    {
-        "name": "Hela",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Venom",
-            "Namor"
-        ]
-    },
-    {
-        "name": "Cloak & Dagger",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "The Hood",
-            "Luna Snow"
-        ]
-    },
-    {
-        "name": "Black Panther",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Storm",
-            "Magik"
-        ]
-    },
-    {
-        "name": "Groot",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Mantis",
-            "Jeff the Land Shark"
-        ]
-    },
-    {
-        "name": "Magik",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Doctor Strange",
-            "The Hood"
-        ]
-    },
-    {
-        "name": "Moon Knight",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Cloak & Dagger",
-            "Elsa Bloodstone"
-        ]
-    },
-    {
-        "name": "Luna Snow",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "White Fox",
-            "Adam Warlock"
-        ]
-    },
-    {
-        "name": "Squirrel Girl",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Iron Man",
-            "Spider-Man"
-        ]
-    },
-    {
-        "name": "Black Widow",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Hawkeye",
-            "Phoenix"
-        ]
-    },
-    {
-        "name": "Iron Man",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Bruce Banner",
-            "Thor"
-        ]
-    },
-    {
-        "name": "Venom",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Hela",
-            "Angela"
-        ]
-    },
-    {
-        "name": "Winter Soldier",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "The Punisher",
-            "Elsa Bloodstone"
-        ]
-    },
-    {
-        "name": "Peni Parker",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Black Panther",
-            "Rocket Raccoon"
-        ]
-    },
-    {
-        "name": "Star-Lord",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Groot",
-            "Adam Warlock"
-        ]
-    },
-    {
-        "name": "Namor",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Luna Snow",
-            "Bruce Banner"
-        ]
-    },
-    {
-        "name": "Jeff the Land Shark",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Venom",
-            "Deadpool"
-        ]
-    },
-    {
-        "name": "Psylocke",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Cloak & Dagger",
-            "Emma Frost"
-        ]
-    },
-    {
-        "name": "Wolverine",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Gambit",
-            "Cyclops"
-        ]
-    },
-    {
-        "name": "Iron Fist",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "White Fox",
-            "The Thing"
-        ]
-    },
-    {
-        "name": "Invisible Woman",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Human Torch",
-            "Mister Fantastic"
-        ]
-    },
-    {
-        "name": "Mister Fantastic",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Rocket Raccoon",
-            "The Thing"
-        ]
-    },
-    {
-        "name": "The Thing",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Human Torch",
-            "Invisible Woman"
-        ]
-    },
-    {
-        "name": "Human Torch",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Jubilee",
-            "Storm"
-        ]
-    },
-    {
-        "name": "Ultron",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Iron Man",
-            "Peni Parker"
-        ]
-    },
-    {
-        "name": "Emma Frost",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Luna Snow",
-            "Mantis"
-        ]
-    },
-    {
-        "name": "Phoenix",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Hela",
-            "Rogue"
-        ]
-    },
-    {
-        "name": "Blade",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Moon Knight",
-            "Captain America"
         ]
     },
     {
@@ -306,54 +16,6 @@
         ]
     },
     {
-        "name": "Daredevil",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Iron Fist",
-            "Black Widow"
-        ]
-    },
-    {
-        "name": "Gambit",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Magneto",
-            "Jubilee"
-        ]
-    },
-    {
-        "name": "Rogue",
-        "roles": ["Vanguard"],
-        "team_ups": [
-            "Gambit",
-            "Magneto"
-        ]
-    },
-    {
-        "name": "Deadpool",
-        "roles": ["Vanguard", "Duelist", "Strategist"],
-        "team_ups": [
-            "Gambit",
-            "Hela"
-        ]
-    },
-    {
-        "name": "Elsa Bloodstone",
-        "roles": ["Duelist"],
-        "team_ups": [
-            "Devil Dinosaur",
-            "Deadpool"
-        ]
-    },
-    {
-        "name": "White Fox",
-        "roles": ["Strategist"],
-        "team_ups": [
-            "Black Cat",
-            "Psylocke"
-        ]
-    },
-    {
         "name": "Black Cat",
         "roles": ["Duelist"],
         "team_ups": [
@@ -362,11 +24,43 @@
         ]
     },
     {
-        "name": "Devil Dinosaur",
+        "name": "Black Panther",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Storm",
+            "Magik"
+        ]
+    },
+    {
+        "name": "Black Widow",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Hawkeye",
+            "Phoenix"
+        ]
+    },
+    {
+        "name": "Blade",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Moon Knight",
+            "Captain America"
+        ]
+    },
+    {
+        "name": "Captain America",
         "roles": ["Vanguard"],
         "team_ups": [
-            "Jeff the Land Shark",
-            "The Punisher"
+            "Thor",
+            "Winter Soldier"
+        ]
+    },
+    {
+        "name": "Cloack & Dagger",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "The Hood",
+            "Luna Snow"
         ]
     },
     {
@@ -378,11 +72,371 @@
         ]
     },
     {
+        "name": "Daredevil",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Iron Fist",
+            "Black Widow"
+        ]
+    },
+    {
+        "name": "Deadpool",
+        "roles": ["Vanguard", "Duelist", "Strategist"],
+        "team_ups": [
+            "Gambit",
+            "Hela"
+        ]
+    },
+    {
+        "name": "Devil Dinosaur",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Jeff the Land Shark",
+            "The Punisher"
+        ]
+    },
+    {
+        "name": "Doctor Strange",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Hulk",
+            "Invisible Woman"
+        ]
+    },
+    {
+        "name": "Elsa Bloodstone",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Devil Dinosaur",
+            "Deadpool"
+        ]
+    },
+    {
+        "name": "Emma Frost",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Luna Snow",
+            "Mantis"
+        ]
+    },
+    {
+        "name": "Gambit",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Magneto",
+            "Jubilee"
+        ]
+    },
+    {
+        "name": "Gorr",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Hela",
+            "Venom"
+        ]
+    },
+    {
+        "name": "Groot",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Mantis",
+            "Jeff the Land Shark"
+        ]
+    },
+    {
+        "name": "Hawkeye",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Cloak & Dagger",
+            "Psylocke"
+        ]
+    },
+    {
+        "name": "Hela",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Venom",
+            "Namor"
+        ]
+    },
+    {
+        "name": "Hulk",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Captain America",
+            "Wolverine"
+        ]
+    },
+    {
+        "name": "Human Torch",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Jubilee",
+            "Storm"
+        ]
+    },
+    {
+        "name": "Invisible Woman",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Human Torch",
+            "Mister Fantastic"
+        ]
+    },
+    {
+        "name": "Iron Fist",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "White Fox",
+            "The Thing"
+        ]
+    },
+    {
+        "name": "Iron Man",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Hulk",
+            "Thor"
+        ]
+    },
+    {
+        "name": "Jeff the Land Shark",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Venom",
+            "Deadpool"
+        ]
+    },
+    {
         "name": "Jubilee",
         "roles": ["Strategist"],
         "team_ups": [
             "The Hood",
             "Blade"
+        ]
+    },
+    {
+        "name": "Loki",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Mantis",
+            "Hela"
+        ]
+    },
+    {
+        "name": "Luna Snow",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "White Fox",
+            "Adam Warlock"
+        ]
+    },
+    {
+        "name": "Magik",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Doctor Strange",
+            "The Hood"
+        ]
+    },
+    {
+        "name": "Magneto",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Scarlet Witch",
+            "Emma Frost"
+        ]
+    },
+    {
+        "name": "Mantis",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Star-Lord",
+            "Adam Warlock"
+        ]
+    },
+    {
+        "name": "Mister Fantastic",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Rocket Raccoon",
+            "The Thing"
+        ]
+    },
+    {
+        "name": "Moon Knight",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Cloak & Dagger",
+            "Elsa Bloodstone"
+        ]
+    },
+    {
+        "name": "Namor",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Luna Snow",
+            "Hulk"
+        ]
+    },
+    {
+        "name": "Nightcrawler",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Rogue",
+            "Magik"
+        ]
+    },
+    {
+        "name": "Peni Parker",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Black Panther",
+            "Rocket Raccoon"
+        ]
+    },
+    {
+        "name": "Phoenix",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Hela",
+            "Rogue"
+        ]
+    },
+    {
+        "name": "Psylocke",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Cloak & Dagger",
+            "Emma Frost"
+        ]
+    },
+    {
+        "name": "Rocket Raccoon",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Groot",
+            "Squirrel Girl"
+        ]
+    },
+    {
+        "name": "Rogue",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Gambit",
+            "Magneto"
+        ]
+    },
+    {
+        "name": "Scarlet Witch",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Doctor Strange",
+            "Jubilee"
+        ]
+    },
+    {
+        "name": "Spider-Man",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Venom",
+            "Peni Parker"
+        ]
+    },
+    {
+        "name": "Squirrel Girl",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Iron Man",
+            "Spider-Man"
+        ]
+    },
+    {
+        "name": "Star-Lord",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Groot",
+            "Adam Warlock"
+        ]
+    },
+    {
+        "name": "Storm",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Thor",
+            "Jeff the Land Shark"
+        ]
+    },
+    {
+        "name": "The Hood",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Scarlet Witch",
+            "Moon Knight"
+        ]
+    },
+    {
+        "name": "The Punisher",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Rocket Raccoon",
+            "Daredevil"
+        ]
+    },
+    {
+        "name": "The Thing",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Human Torch",
+            "Invisible Woman"
+        ]
+    },
+    {
+        "name": "Thor",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Hela",
+            "Angela"
+        ]
+    },
+    {
+        "name": "Ultron",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Iron Man",
+            "Peni Parker"
+        ]
+    },
+    {
+        "name": "Venom",
+        "roles": ["Vanguard"],
+        "team_ups": [
+            "Blade",
+            "Phoenix"
+        ]
+    },
+    {
+        "name": "White Fox",
+        "roles": ["Strategist"],
+        "team_ups": [
+            "Black Cat",
+            "Psylocke"
+        ]
+    },
+    {
+        "name": "Winter Solder",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "The Punisher",
+            "Elsa Bloodstone"
+        ]
+    },
+    {
+        "name": "Wolverine",
+        "roles": ["Duelist"],
+        "team_ups": [
+            "Gambit",
+            "Cyclops"
         ]
     }
 ]
